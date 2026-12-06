@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic is the only (default) language of the app. -->
+<resources>
+    <string name="app_name">مُعلّمي</string>
+    <string name="logo_letter">م</string>
+
+    <string name="login_tagline">إدارة طلابك وجدولك ومدفوعاتك في مكان واحد</string>
+    <string name="tab_teacher">المعلم</string>
+    <string name="tab_student_soon">الطالب (قريباً)</string>
+    <string name="continue_with_google">المتابعة بحساب Google</string>
+    <string name="login_hint">أول دخول يقودك لإعداد ملفك، والدخول المتكرر يفتح الرئيسية مباشرة</string>
+
+    <string name="setup_title">إعداد الملف الشخصي</string>
+    <string name="field_name">الاسم الكامل</string>
+    <string name="field_subject">المادة</string>
+    <string name="field_phone">رقم الهاتف</string>
+    <string name="field_meeting_link">رابط اجتماع افتراضي (اختياري)</string>
+    <string name="save_and_continue">حفظ والانتقال للرئيسية</string>
+    <string name="profile_photo">الصورة الشخصية</string>
+
+    <string name="err_network">تعذّر الاتصال بالإنترنت. تحقق من الشبكة وحاول مجدداً.</string>
+    <string name="err_no_google_account">لا يوجد حساب Google على هذا الجهاز. أضف حساباً ثم حاول مجدداً.</string>
+    <string name="err_not_configured">تسجيل الدخول غير مهيأ بعد. راجع إعدادات Firebase في دليل الإعداد.</string>
+    <string name="err_invalid_credential">تعذّر التحقق من حساب Google. حاول مرة أخرى.</string>
+    <string name="err_unknown">حدث خطأ غير متوقع. حاول مرة أخرى.</string>
+    <string name="err_name_required">الاسم مطلوب</string>
+    <string name="err_subject_required">المادة مطلوبة</string>
+    <string name="err_phone_invalid">رقم الهاتف غير صالح</string>
+
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_schedule">الجدول</string>
+    <string name="nav_students">الطلاب</string>
+    <string name="nav_payments">المدفوعات</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <string name="home_greeting">مرحباً أ. %1$s</string>
+    <string name="placeholder_title">قيد التطوير</string>
+    <string name="placeholder_body">سيتم إضافة هذه الشاشة قريباً</string>
+
+    <string name="logout">تسجيل الخروج</string>
+    <string name="logout_confirm_body">هل تريد تسجيل الخروج من حسابك؟</string>
+    <string name="confirm">تأكيد</string>
+    <string name="cancel">إلغاء</string>
+    <string name="loading">جارٍ التحميل…</string>
+</resources>
