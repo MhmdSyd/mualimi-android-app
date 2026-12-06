@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +30,7 @@ import com.mualimi.app.presentation.theme.AppColors
  * TODO(integration): notifications, saved meeting links and profile editing rows.
  */
 @Composable
-fun SettingsScreen(teacher: Teacher, onSignOut: () -> Unit) {
+fun SettingsScreen(teacher: Teacher, onSignOut: () -> Unit, extraSections: @Composable () -> Unit = {}) {
     var confirming by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         AppHeader(stringResource(R.string.nav_settings))
@@ -37,7 +39,10 @@ fun SettingsScreen(teacher: Teacher, onSignOut: () -> Unit) {
                 Text(stringResource(R.string.home_greeting, teacher.name), style = MaterialTheme.typography.titleMedium)
                 Text(teacher.email, style = MaterialTheme.typography.bodySmall, color = AppColors.TextMuted)
             }
-            Column(Modifier.weight(1f)) {}
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) { extraSections() }
             AppOutlinedButton(
                 text = stringResource(R.string.logout),
                 onClick = { confirming = true },

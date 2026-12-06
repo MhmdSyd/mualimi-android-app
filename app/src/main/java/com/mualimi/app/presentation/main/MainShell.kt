@@ -38,6 +38,7 @@ import com.mualimi.app.domain.model.Teacher
 import com.mualimi.app.presentation.features.home.HomeScreen
 import com.mualimi.app.presentation.features.payments.PaymentsScreen
 import com.mualimi.app.presentation.features.schedule.ScheduleScreen
+import com.mualimi.app.presentation.features.settings.BackupSection
 import com.mualimi.app.presentation.features.settings.SettingsScreen
 import com.mualimi.app.presentation.features.students.StudentsScreen
 import com.mualimi.app.presentation.theme.AppColors
@@ -67,7 +68,7 @@ fun MainShell(
         contentWindowInsets = WindowInsets(0),
         bottomBar = { MainBottomBar(navController) },
     ) { padding ->
-        MainNavGraph(navController, teacher, onSignOut, Modifier.padding(padding))
+        MainNavGraph(navController, teacher, onSignOut, Modifier.padding(padding)) { BackupSection(teacher.uid) }
     }
 }
 
@@ -77,13 +78,14 @@ fun MainNavGraph(
     teacher: Teacher,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
+    settingsSections: @Composable () -> Unit = {},
 ) {
     NavHost(navController, startDestination = MainDestination.Home.route, modifier = modifier) {
         composable(MainDestination.Home.route) { HomeScreen(teacher) }
         composable(MainDestination.Schedule.route) { ScheduleScreen() }
         composable(MainDestination.Students.route) { StudentsScreen() }
         composable(MainDestination.Payments.route) { PaymentsScreen() }
-        composable(MainDestination.Settings.route) { SettingsScreen(teacher, onSignOut) }
+        composable(MainDestination.Settings.route) { SettingsScreen(teacher, onSignOut, settingsSections) }
     }
 }
 

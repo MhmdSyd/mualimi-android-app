@@ -3,7 +3,7 @@
 ## Contracts (do not break)
 - `domain/repository/AuthenticationRepository` — `currentUser: Flow<AuthUser?>`, sign-in with Google ID token, sign-out.
 - `domain/repository/TeacherRepository` — `observeTeacher(uid)`, `getTeacher(uid)`, `saveTeacher(teacher)`.
-  Currently bound to `DataStoreTeacherRepository` (local). To move to cloud storage, add a new implementation and
+  Bound to `RoomTeacherRepository` (imports the old DataStore profile once). To change storage, add an implementation and
   change the single `@Binds` in `core/di/Modules.kt` — no caller changes needed.
 - `domain/model/Teacher` — uid, name, email, photoUrl, subject, phone, defaultMeetingLink. Add fields with defaults only.
 - `domain/model/SessionState` — the single source of truth for auth/onboarding state.
@@ -32,7 +32,9 @@ Layout rule: screens never pad the status bar (the root paints it teal); bottom 
 Domain code returns `AppResult<T>` with an `AppError`; map to Arabic text in `core/ui/ErrorMessages.kt`.
 
 ## Not implemented here (by design)
-Student login, students, payments, calendar/lectures, notifications, Google Drive sync.
+Student login, student/payment/calendar screens, notifications.
+
+Data layer and Drive backup: see [DATABASE.md](DATABASE.md), [BACKUP.md](BACKUP.md), [DRIVE_SETUP.md](DRIVE_SETUP.md).
 The Settings screen has only the account card and logout; notification/meeting-link rows belong to later agents.
 
 ## CI (GitHub Actions)
