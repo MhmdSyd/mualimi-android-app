@@ -44,6 +44,26 @@ jobs:
           mkdir -p ~/.android
           echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
 
+      - name: Check sign-in configuration
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          web = os.environ.get("GOOGLE_WEB_CLIENT_ID", "")
+          print("Keystore secret set:", bool(os.environ.get("DEBUG_KEYSTORE_BASE64")))
+          print("Web client ID set:", bool(web))
+          print("Web client ID format OK:", web.endswith(".apps.googleusercontent.com") and web == web.strip().strip('"'))
+          try:
+              data = json.load(open("app/google-services.json"))
+          except Exception as e:
+              raise SystemExit("google-services.json missing or invalid: " + type(e).__name__)
+          clients = [c for c in data["client"] if c["client_info"]["android_client_info"]["package_name"] == "com.mualimi.app"]
+          print("Package com.mualimi.app found:", bool(clients))
+          oauth = [o for c in clients for o in c.get("oauth_client", [])]
+          print("Web client ID matches the file:", any(o["client_type"] == 3 and o["client_id"] == web for o in oauth))
+          hashes = [o["android_info"]["certificate_hash"] for o in oauth if o["client_type"] == 1]
+          print("Registered SHA-1 endings:", [h[-6:] for h in hashes])
+          EOF
+
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
