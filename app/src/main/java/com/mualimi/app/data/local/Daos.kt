@@ -47,6 +47,9 @@ interface StudentDao {
 
 @Dao
 interface PaymentDao {
+    @Query("SELECT * FROM payments WHERE teacherId = :teacherId")
+    fun observeAll(teacherId: String): Flow<List<PaymentEntity>>
+
     @Query("SELECT * FROM payments WHERE teacherId = :teacherId AND year = :year AND month = :month")
     fun observeForMonth(teacherId: String, year: Int, month: Int): Flow<List<PaymentEntity>>
 

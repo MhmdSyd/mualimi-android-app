@@ -70,7 +70,7 @@ app/src/main/java/com/mualimi/app/
     ├── login/        Login screen + ViewModel
     ├── profile/      First-time profile setup + ViewModel
     ├── main/         MainShell (bottom navigation) + MainNavGraph
-    └── features/     home · schedule · students · payments · settings  (placeholders)
+    └── features/     home · schedule · students · settings (placeholders) · payments (implemented, see docs/PAYMENTS.md)
 ```
 
 ## How authentication flows

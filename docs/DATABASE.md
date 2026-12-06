@@ -28,7 +28,9 @@ Inject the interfaces; do not use DAOs from features, or changes will not be bac
 | date / time | epoch day / minutes after midnight (local) |
 
 **Students and payments (Agent 4):** one payment per student per month. A student with payments
-cannot be deleted; deactivate instead. Status is stored as given: nothing turns DUE into OVERDUE automatically.
+cannot be deleted; deactivate instead. The stored `status` is only authoritative for PAID. What the teacher sees (due / overdue / not due) is derived from the
+date by `domain/payment/PaymentCalculator`, see [PAYMENTS.md](PAYMENTS.md). `PaymentRepository.observeAll(teacherId)`
+returns every month's records (used to find unpaid earlier months). No schema change: `AppDatabase.VERSION` stays 1.
 
 **Calendar (Agent 5):** `LectureRepository.save(lecture, studentIds)` replaces the student list.
 Overlap detection between lectures and busy slots belongs to the calendar feature. Deleting a meeting

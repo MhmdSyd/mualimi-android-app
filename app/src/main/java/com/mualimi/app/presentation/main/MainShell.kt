@@ -84,7 +84,7 @@ fun MainNavGraph(
         composable(MainDestination.Home.route) { HomeScreen(teacher) }
         composable(MainDestination.Schedule.route) { ScheduleScreen() }
         composable(MainDestination.Students.route) { StudentsScreen() }
-        composable(MainDestination.Payments.route) { PaymentsScreen() }
+        composable(MainDestination.Payments.route) { PaymentsScreen(teacher) }
         composable(MainDestination.Settings.route) { SettingsScreen(teacher, onSignOut, settingsSections) }
     }
 }

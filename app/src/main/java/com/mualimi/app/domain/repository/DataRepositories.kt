@@ -25,6 +25,8 @@ interface StudentRepository {
 }
 
 interface PaymentRepository {
+    /** Every payment record of the teacher (all students, all months): used to find unpaid earlier months. */
+    fun observeAll(teacherId: String): Flow<List<Payment>>
     fun observeForMonth(teacherId: String, year: Int, month: Int): Flow<List<Payment>>
     fun observeForStudent(teacherId: String, studentId: String): Flow<List<Payment>>
     suspend fun save(payment: Payment): AppResult<Unit>

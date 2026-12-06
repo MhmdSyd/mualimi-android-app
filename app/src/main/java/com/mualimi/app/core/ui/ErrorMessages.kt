@@ -11,5 +11,7 @@ fun AppError.toMessageRes(): Int = when (this) {
     AppError.NoGoogleAccount -> R.string.err_no_google_account
     AppError.NotConfigured -> R.string.err_not_configured
     AppError.InvalidCredential -> R.string.err_invalid_credential
+    AppError.InvalidAmount -> R.string.err_invalid_amount
+    AppError.NotFound -> R.string.err_payment_not_found
     AppError.Cancelled, is AppError.Validation, is AppError.Unknown -> R.string.err_unknown
 }

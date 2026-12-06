@@ -32,7 +32,7 @@ Layout rule: screens never pad the status bar (the root paints it teal); bottom 
 Domain code returns `AppResult<T>` with an `AppError`; map to Arabic text in `core/ui/ErrorMessages.kt`.
 
 ## Not implemented here (by design)
-Student login, student/payment/calendar screens, notifications.
+Student login, student/calendar screens, notifications. (Payments: implemented, see [PAYMENTS.md](PAYMENTS.md).)
 
 Data layer and Drive backup: see [DATABASE.md](DATABASE.md), [BACKUP.md](BACKUP.md), [DRIVE_SETUP.md](DRIVE_SETUP.md).
 The Settings screen has only the account card and logout; notification/meeting-link rows belong to later agents.

@@ -127,6 +127,9 @@ class RoomPaymentRepository @Inject constructor(
     private val databases: TeacherDatabases,
     private val writer: DataWriter,
 ) : PaymentRepository {
+    override fun observeAll(teacherId: String) =
+        databases.observe(teacherId) { it.payments().observeAll(teacherId) }.map { list -> list.map { it.toModel() } }
+
     override fun observeForMonth(teacherId: String, year: Int, month: Int) =
         databases.observe(teacherId) { it.payments().observeForMonth(teacherId, year, month) }
             .map { list -> list.map { it.toModel() } }

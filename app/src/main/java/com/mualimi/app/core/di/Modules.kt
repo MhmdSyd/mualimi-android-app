@@ -22,6 +22,8 @@ import com.mualimi.app.data.repository.RoomSettingsRepository
 import com.mualimi.app.data.repository.RoomStudentRepository
 import com.mualimi.app.data.repository.RoomTeacherRepository
 import com.mualimi.app.domain.backup.BackupRepository
+import com.mualimi.app.domain.payment.DateProvider
+import com.mualimi.app.domain.payment.SystemDateProvider
 import com.mualimi.app.domain.repository.BusySlotRepository
 import com.mualimi.app.domain.repository.LectureRepository
 import com.mualimi.app.domain.repository.MeetingLinkRepository
@@ -62,6 +64,7 @@ abstract class RepositoryModule {
     @Binds abstract fun bindBusySlots(impl: RoomBusySlotRepository): BusySlotRepository
     @Binds abstract fun bindMeetingLinks(impl: RoomMeetingLinkRepository): MeetingLinkRepository
     @Binds abstract fun bindSettings(impl: RoomSettingsRepository): SettingsRepository
+    @Binds abstract fun bindDateProvider(impl: SystemDateProvider): DateProvider
     @Binds abstract fun bindBackup(impl: DefaultBackupRepository): BackupRepository
     @Binds abstract fun bindChangeTracker(impl: BackupChangeTracker): ChangeTracker
     @Binds abstract fun bindBackupKeys(impl: AndroidBackupKeyStore): BackupKeyStore

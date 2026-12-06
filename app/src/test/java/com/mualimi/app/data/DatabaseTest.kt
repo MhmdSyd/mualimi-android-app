@@ -104,6 +104,14 @@ class DatabaseTest {
         assertEquals(PaymentStatus.PAID, payments.observeForMonth("t1", 2026, 12).first().single().status)
     }
 
+    @Test fun observeAllReturnsEveryMonthForOneTeacherOnly() = runBlocking {
+        students.save(student("s1")).ok()
+        payments.save(payment("p1")).ok()
+        payments.save(payment("p2").copy(month = 11)).ok()
+        assertEquals(setOf("p1", "p2"), payments.observeAll("t1").first().map { it.id }.toSet())
+        assertTrue(payments.observeAll("t2").first().isEmpty())
+    }
+
     @Test fun lectureRelationships() = runBlocking {
         students.save(student("s1", name = "A")).ok()
         students.save(student("s2", name = "B")).ok()
