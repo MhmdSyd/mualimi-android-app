@@ -30,6 +30,23 @@ with placeholders for features that other agents will implement.
 The project **compiles without credentials** (so CI works on a fresh clone); running the sign-in
 flow requires `app/google-services.json` and `GOOGLE_WEB_CLIENT_ID` (see the setup guide).
 
+## CI & secrets (GitHub Actions)
+
+`.github/workflows/android.yml` runs unit tests and builds a debug APK on every push/PR, then uploads it
+as a downloadable artifact. **No secret is needed to push code or to get a green build.**
+
+To get an APK where Google sign-in works, add these in the repo's *Settings → Secrets and variables → Actions*
+(encrypted, never in git, you type them in yourself):
+
+| Secret | Value |
+|---|---|
+| `GOOGLE_SERVICES_JSON` | full contents of `google-services.json` |
+| `GOOGLE_WEB_CLIENT_ID` | the OAuth web client ID |
+| `DEBUG_KEYSTORE_BASE64` | `base64 -w0 debug.keystore` of a keystore you generate once; register its SHA-1 in Firebase |
+
+Without `GOOGLE_SERVICES_JSON` the CI APK installs but cannot sign in (and may crash at launch).
+Secrets are not exposed to pull requests from forks.
+
 ## Project structure
 
 ```

@@ -35,7 +35,10 @@ Domain code returns `AppResult<T>` with an `AppError`; map to Arabic text in `co
 Student login, students, payments, calendar/lectures, notifications, Google Drive sync.
 The Settings screen has only the account card and logout; notification/meeting-link rows belong to later agents.
 
-## CI (GitHub Actions) — ready for you
+## CI (GitHub Actions)
+Workflow: `.github/workflows/android.yml` (tests + debug APK artifact). Secrets setup: see "CI & secrets" in README.
+
+### Notes
 - Build works without secrets: `./gradlew assembleDebug testDebugUnitTest` on JDK 17 (`actions/setup-java`, `gradle/actions/setup-gradle`).
 - To test real sign-in builds, provide the `GOOGLE_WEB_CLIENT_ID` env var and write `app/google-services.json` from a secret
   (`echo "$GOOGLE_SERVICES_JSON" > app/google-services.json`).
