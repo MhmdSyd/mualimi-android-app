@@ -103,3 +103,8 @@ See **[docs/INTEGRATION.md](docs/INTEGRATION.md)** (extension points, contracts,
 Tests (unit: session/registration/login/logout/navigation routes; UI: login screen, bottom navigation,
 logout confirmation) are written. See "Verification status" in INTEGRATION.md for what has and has not
 been executed.
+
+
+
+##EoT
+
