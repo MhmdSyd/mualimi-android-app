@@ -36,9 +36,9 @@ android {
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$webClientId\"")
+        resourceConfigurations += "ar"
     }
 
-    androidResources { localeFilters += "ar" } // Arabic only
 
     buildTypes {
         release {
