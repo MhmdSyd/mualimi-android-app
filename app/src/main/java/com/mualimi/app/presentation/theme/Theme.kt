@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+
 package com.mualimi.app.presentation.theme
 
 import androidx.compose.material3.MaterialTheme
