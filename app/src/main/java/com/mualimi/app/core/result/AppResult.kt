@@ -7,11 +7,12 @@ sealed interface AppError {
     data object NoGoogleAccount : AppError
     data object NotConfigured : AppError
     data object InvalidCredential : AppError
+    data object MeetUnavailable : AppError
+    data object InvalidBackupKey : AppError
+    data object CorruptBackup : AppError
+    data object WeakPassword : AppError
+    data object NotSignedIn : AppError
     data class Validation(val field: ProfileField) : AppError
-    /** A payment amount that is zero, negative or missing. */
-    data object InvalidAmount : AppError
-    /** The student (or payment record) no longer exists for this teacher. */
-    data object NotFound : AppError
     data class Unknown(val cause: Throwable? = null) : AppError
 }
 

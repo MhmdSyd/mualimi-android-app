@@ -1,8 +1,27 @@
 # مُعلّمي — Mualimi (Teacher Management App)
 
-Android app for teachers (Arabic only, full RTL). **This phase delivers the foundation:**
-architecture, Google authentication (teacher), first-time profile setup, and the main navigation
-with placeholders for features that other agents will implement.
+Android app for teachers (Arabic only, full RTL): Google sign-in, students, schedule (حصص),
+payments, locations, Google Meet links and encrypted backup.
+
+## Features (v0.2)
+- **الجدول:** daily Google-Calendar-style timeline + weekly list; add/edit/delete حصة and busy slots; one-to-one and group.
+  Duration dropdown 15/30/45/60 + any custom value (default 30). Title defaults to the student's name (editable).
+  Location (العنوان) dropdown — طنبشا، أونلاين، بركة السبع — with add/rename/delete screen.
+- **Google Meet:** reuse a saved link or generate a unique one (Google Calendar API); links are saved for reuse.
+- **الطلاب:** name, age, qualification, address, mobile, amount; طريقة الحساب (شهري / عدد حصص); نوع الدفع (مقدم / مؤخر); search & filters; details + payment history.
+- **المدفوعات:** statuses تم الدفع / مستحق الدفع / متأخر / غير مستحق الدفع, computed automatically (see below).
+- **Backup:** AES-256-GCM encryption with a password-derived key; restore requires the key.
+
+## Payment rules (implemented in `domain/academy/PaymentCalculator.kt`, unit-tested)
+**شهري** — a cycle starts at the student's anchor date (first lesson date, or last payment date + one month /
++1 day for مقدم / مؤخر) and repeats monthly. مقدم: days 1–5 of the cycle are "مستحق الدفع", after that "متأخر".
+مؤخر: day 25 until the end of the cycle is "مستحق الدفع", after that "متأخر". Before the window: "تم الدفع"
+(previous cycle settled) or "غير مستحق الدفع". Confirming a payment covers the earliest unpaid cycle.
+
+**عدد حصص** — cycle size defaults to 8 (editable). Every finished حصة in the schedule adds 1 to the counter of each
+lesson-based student in it (counted once, when the app is open/started). At the target → "مستحق الدفع".
+Confirming payment subtracts the paid lessons: extra lessons carry forward (10 → 2); early payment leaves
+a prepaid balance (5 → −3); the next cycle starts automatically.
 
 | Area | Choice |
 |---|---|
@@ -70,7 +89,7 @@ app/src/main/java/com/mualimi/app/
     ├── login/        Login screen + ViewModel
     ├── profile/      First-time profile setup + ViewModel
     ├── main/         MainShell (bottom navigation) + MainNavGraph
-    └── features/     home · schedule · students · settings (placeholders) · payments (implemented, see docs/PAYMENTS.md)
+    └── features/     home · schedule · students · payments · settings  (placeholders)
 ```
 
 ## How authentication flows
@@ -100,11 +119,5 @@ See **[docs/INTEGRATION.md](docs/INTEGRATION.md)** (extension points, contracts,
 
 ## Status
 
-Tests (unit: session/registration/login/logout/navigation routes; UI: login screen, bottom navigation,
-logout confirmation) are written. See "Verification status" in INTEGRATION.md for what has and has not
-been executed.
-
-
-
-##EoT
-
+Unit tests cover auth/session, payment calculation, lesson counting, reducers, JSON codec, backup crypto.
+See "Verification status" in docs/INTEGRATION.md for what has actually been executed.

@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.mualimi.app.R
+import com.mualimi.app.core.util.toLatinDigits
 import com.mualimi.app.presentation.theme.AppColors
 
 /* ---- Reusable components from the approved design system (shared by all features) ---- */
@@ -98,15 +99,18 @@ fun AppTextField(
     errorText: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     ltr: Boolean = false,
+    password: Boolean = false,
+    numberOnly: Boolean = false,
 ) {
     val shape = RoundedCornerShape(10.dp)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = AppColors.TextMuted)
         BasicTextField(
             value = value,
-            onValueChange = onValueChange,
+            onValueChange = { v -> onValueChange(if (numberOnly) v.toLatinDigits().filter { it.isDigit() } else v) },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else keyboardType),
+            visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 color = AppColors.Text,
                 textDirection = if (ltr) TextDirection.Ltr else TextDirection.Content,
@@ -167,7 +171,7 @@ enum class PaymentStatusStyle(val container: Color, val content: Color) {
     Paid(AppColors.PaidBg, AppColors.PaidFg),
     Due(AppColors.DueBg, AppColors.DueFg),
     Late(AppColors.LateBg, AppColors.LateFg),
-    Awaiting(AppColors.Tint, AppColors.TextMuted),
+    NotDue(AppColors.Tint, AppColors.TextMuted),
 }
 
 @Composable

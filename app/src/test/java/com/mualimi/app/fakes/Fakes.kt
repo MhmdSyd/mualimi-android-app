@@ -66,3 +66,15 @@ class MainDispatcherRule(private val dispatcher: TestDispatcher = UnconfinedTest
     override fun starting(description: Description) = Dispatchers.setMain(dispatcher)
     override fun finished(description: Description) = Dispatchers.resetMain()
 }
+
+class FakeAcademyRepository : com.mualimi.app.domain.academy.AcademyRepository {
+    val state = MutableStateFlow(com.mualimi.app.domain.academy.AcademyData())
+    var json: String = "{}"
+    override fun observe(uid: String): Flow<com.mualimi.app.domain.academy.AcademyData> = state
+    override suspend fun update(uid: String, transform: (com.mualimi.app.domain.academy.AcademyData) -> com.mualimi.app.domain.academy.AcademyData): AppResult<Unit> {
+        state.value = transform(state.value)
+        return AppResult.Success(Unit)
+    }
+    override suspend fun exportJson(uid: String): String = json
+    override suspend fun importJson(uid: String, json: String): AppResult<Unit> { this.json = json; return AppResult.Success(Unit) }
+}

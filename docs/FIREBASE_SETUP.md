@@ -43,3 +43,15 @@ Use a device/emulator image **with Google Play services** and a Google account a
 | "تسجيل الدخول غير مهيأ بعد" | `GOOGLE_WEB_CLIENT_ID` is empty |
 | "لا يوجد حساب Google على هذا الجهاز" | No Google account on the device/emulator |
 | Sign-in error "تعذّر التحقق من حساب Google" | SHA-1 not registered, or wrong (non-web) client ID |
+
+## Google Meet links (optional feature)
+"إنشاء رابط Google Meet" creates a Google Calendar event with a Meet room in the teacher's primary calendar and saves the link.
+1. Google Cloud Console (same project) → **APIs & Services → Library → Google Calendar API → Enable**.
+2. **OAuth consent screen → Scopes → add** `https://www.googleapis.com/auth/calendar.events` (a sensitive scope: while the app is in
+   *Testing*, add the teacher's Google account as a test user; for public release Google verification is required).
+3. The Android OAuth client (package `com.mualimi.app` + SHA-1) must exist — adding the fingerprint in Firebase creates it.
+The first time, the app shows Google's permission screen. The access token is kept in memory only. Without this setup the app shows
+"تعذّر إنشاء رابط Google Meet" and lessons can still be saved with a pasted/saved link.
+
+## Backup
+Backups are encrypted on the device and saved through Android's file picker (choose Google Drive there) — no Drive API credentials are needed.

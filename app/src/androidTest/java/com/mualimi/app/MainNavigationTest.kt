@@ -5,7 +5,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.material3.Text
 import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.mualimi.app.presentation.features.settings.SettingsScreen
 import androidx.navigation.testing.TestNavHostController
 import com.mualimi.app.domain.model.Teacher
 import com.mualimi.app.presentation.main.MainDestination
@@ -26,7 +30,17 @@ class MainNavigationTest {
     @Before fun setUp() {
         rule.setContent {
             nav = TestNavHostController(LocalContext.current).apply { navigatorProvider.addNavigator(ComposeNavigator()) }
-            MualimiTheme { MainShell(teacher, onSignOut = { signedOut = true }, navController = nav) }
+            MualimiTheme {
+                MainShell(teacher, onSignOut = { signedOut = true }, navController = nav) { nc, m ->
+                    NavHost(nc, startDestination = MainDestination.Home.route, modifier = m) {
+                        MainDestination.entries.forEach { dest ->
+                            composable(dest.route) {
+                                if (dest == MainDestination.Settings) SettingsScreen(teacher, { signedOut = true }, {}, {}) else Text(dest.route)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
