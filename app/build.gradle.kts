@@ -34,11 +34,10 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "0.2.0"
+        resourceConfigurations += listOf("ar") // Arabic only
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$webClientId\"")
     }
-
-    androidResources { localeFilters += "ar" } // Arabic only
 
     buildTypes {
         release {
