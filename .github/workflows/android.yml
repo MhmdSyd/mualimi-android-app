@@ -50,6 +50,11 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
+      - name: Print APK signing certificate
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -n 1)
+          find . -name "*.apk" -path "*outputs*" -exec $APKSIGNER verify --print-certs {} \;
+          
       - uses: actions/upload-artifact@v4
         with:
           name: mualimi-debug-apk
