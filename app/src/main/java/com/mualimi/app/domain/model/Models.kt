@@ -1,6 +1,6 @@
 package com.mualimi.app.domain.model
 
-/** Identity returned by the authentication provider (Google via Firebase). */
+/** Identity returned by the authentication provider (Google account, kept on this device). */
 data class AuthUser(
     val uid: String,
     val displayName: String,

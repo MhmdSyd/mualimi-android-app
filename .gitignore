@@ -11,10 +11,9 @@ captures/
 *.aab
 # Secrets & machine-specific config — NEVER commit
 local.properties
-google-services.json
-**/google-services.json
 *.jks
 *.keystore
+!app/debug.keystore
 keystore.properties
 .env
 .DS_Store

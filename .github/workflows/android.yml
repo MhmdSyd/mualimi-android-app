@@ -18,11 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # All optional. Stored in GitHub → Settings → Secrets and variables → Actions.
-      # Without them the app still compiles and unit tests run, but sign-in will not work on the APK.
-      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      # Optional. Without it the app still compiles and tests run, but Google sign-in will not work on the APK.
+      # (No Firebase, no google-services.json, no keystore secret: the debug key is committed at app/debug.keystore,
+      # so the APK's SHA-1 / SHA-256 are the same on every build. See docs/GOOGLE_SETUP.md.)
       GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-      DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -33,35 +32,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Write google-services.json from secret (if provided)
-        if: env.GOOGLE_SERVICES_JSON != ''
-        run: echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
-
-      - name: Use a stable debug keystore (if provided)
-        # Keeps the APK's SHA-1 constant so it can be registered once in Firebase.
-        if: env.DEBUG_KEYSTORE_BASE64 != ''
-        run: |
-          mkdir -p ~/.android
-          echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
-
       - name: Check sign-in configuration
         run: |
           python3 - <<'EOF'
-          import json, os
+          import os
           web = os.environ.get("GOOGLE_WEB_CLIENT_ID", "")
-          print("Keystore secret set:", bool(os.environ.get("DEBUG_KEYSTORE_BASE64")))
           print("Web client ID set:", bool(web))
           print("Web client ID format OK:", web.endswith(".apps.googleusercontent.com") and web == web.strip().strip('"'))
-          try:
-              data = json.load(open("app/google-services.json"))
-          except Exception as e:
-              raise SystemExit("google-services.json missing or invalid: " + type(e).__name__)
-          clients = [c for c in data["client"] if c["client_info"]["android_client_info"]["package_name"] == "com.mualimi.app"]
-          print("Package com.mualimi.app found:", bool(clients))
-          oauth = [o for c in clients for o in c.get("oauth_client", [])]
-          print("Web client ID matches the file:", any(o["client_type"] == 3 and o["client_id"] == web for o in oauth))
-          hashes = [o["android_info"]["certificate_hash"] for o in oauth if o["client_type"] == 1]
-          print("Registered SHA-1 endings:", [h[-6:] for h in hashes])
           EOF
 
       - name: Unit tests
@@ -86,3 +63,4 @@ jobs:
         with:
           name: test-reports
           path: app/build/reports/**
+

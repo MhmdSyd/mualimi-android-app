@@ -75,7 +75,7 @@ class CredentialManagerTokenProvider @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            // Best effort: Firebase sign-out already ended the app session.
+            // Best effort: local sign-out already ended the app session.
         }
     }
 }

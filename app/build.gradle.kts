@@ -8,12 +8,6 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// Apply Firebase's plugin only when the (git-ignored) google-services.json is present,
-// so the project still compiles on CI / fresh clones without credentials.
-if (file("google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
-}
-
 // The OAuth *web* client ID is read from (in order): -PGOOGLE_WEB_CLIENT_ID,
 // local.properties, or the GOOGLE_WEB_CLIENT_ID environment variable. Never hardcoded.
 val localProps = Properties().apply {
@@ -24,9 +18,24 @@ val webClientId: String = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as Strin
     ?: System.getenv("GOOGLE_WEB_CLIENT_ID")
     ?: ""
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 android {
     namespace = "com.mualimi.app"
     compileSdk = 35
+
+    // One fixed debug key committed to the repo (debug keys are not secrets), so every local build and
+    // every CI build has the same SHA-1 / SHA-256 and the Google Cloud OAuth client never needs updating.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
 
     defaultConfig {
         applicationId = "com.mualimi.app"
@@ -34,10 +43,11 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "0.2.0"
-        resourceConfigurations += listOf("ar") // Arabic only
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$webClientId\"")
+        resourceConfigurations += "ar"
     }
+
 
     buildTypes {
         release {
@@ -56,7 +66,10 @@ android {
         buildConfig = true
     }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
-    testOptions { unitTests.isReturnDefaultValues = true }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -81,19 +94,24 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.datastore.preferences)
 
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.play.services.auth)
+    implementation(libs.gson)
+
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services)
     implementation(libs.google.id)
-    implementation(libs.play.services.auth)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.org.json) // real org.json for JVM unit tests (android.jar stubs it)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

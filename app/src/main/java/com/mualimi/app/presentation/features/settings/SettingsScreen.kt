@@ -1,12 +1,11 @@
 package com.mualimi.app.presentation.features.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,11 +26,11 @@ import com.mualimi.app.domain.model.Teacher
 import com.mualimi.app.presentation.theme.AppColors
 
 /**
- * Account card, locations, encrypted backup and logout (with confirmation).
+ * Account card + logout (with confirmation) as in the approved design.
  * TODO(integration): notifications, saved meeting links and profile editing rows.
  */
 @Composable
-fun SettingsScreen(teacher: Teacher, onSignOut: () -> Unit, onOpenLocations: () -> Unit, onOpenBackup: () -> Unit) {
+fun SettingsScreen(teacher: Teacher, onSignOut: () -> Unit, extraSections: @Composable () -> Unit = {}) {
     var confirming by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         AppHeader(stringResource(R.string.nav_settings))
@@ -40,9 +39,10 @@ fun SettingsScreen(teacher: Teacher, onSignOut: () -> Unit, onOpenLocations: () 
                 Text(stringResource(R.string.home_greeting, teacher.name), style = MaterialTheme.typography.titleMedium)
                 Text(teacher.email, style = MaterialTheme.typography.bodySmall, color = AppColors.TextMuted)
             }
-            NavRow("المواقع (العناوين)", onOpenLocations, Modifier.testTag("row_locations"))
-            NavRow("النسخ الاحتياطي المشفّر", onOpenBackup, Modifier.testTag("row_backup"))
-            Column(Modifier.weight(1f)) {}
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) { extraSections() }
             AppOutlinedButton(
                 text = stringResource(R.string.logout),
                 onClick = { confirming = true },
@@ -58,15 +58,5 @@ fun SettingsScreen(teacher: Teacher, onSignOut: () -> Unit, onOpenLocations: () 
             onConfirm = { confirming = false; onSignOut() },
             onDismiss = { confirming = false },
         )
-    }
-}
-
-@Composable
-private fun NavRow(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    AppCard(modifier.clickable(onClick = onClick)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text, style = MaterialTheme.typography.titleMedium)
-            Text("›", color = AppColors.TextMuted)
-        }
     }
 }
