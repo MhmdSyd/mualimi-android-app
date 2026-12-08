@@ -43,7 +43,7 @@ class FakeStudentRepository : StudentRepository {
 }
 
 /** Mirrors the Room rules the use cases rely on: one record per student and month, ownership checked. */
-class FakePaymentRepository : PaymentRepository {
+class FakePaymentRepository(private val students: FakeStudentRepository? = null) : PaymentRepository {
     val store = MutableStateFlow<List<Payment>>(emptyList())
     var failSaves = false
     override fun observeAll(teacherId: String) = store.map { list -> list.filter { it.teacherId == teacherId } }
@@ -58,6 +58,13 @@ class FakePaymentRepository : PaymentRepository {
         }
         if (duplicate) return AppResult.Failure(AppError.Unknown())
         store.value = store.value.filterNot { it.id == payment.id } + payment
+        return AppResult.Success(Unit)
+    }
+    /** Like Room: stores the payment and sets the student's counter in one step (no one-per-month rule here). */
+    override suspend fun recordLessonsCycle(payment: Payment, counterAfter: Int): AppResult<Unit> {
+        if (failSaves) return AppResult.Failure(AppError.Unknown())
+        store.value = store.value.filterNot { it.id == payment.id } + payment
+        students?.store?.let { st -> st.value = st.value.map { if (it.id == payment.studentId) it.copy(lessonCounter = counterAfter, cyclePaid = true) else it } }
         return AppResult.Success(Unit)
     }
     override suspend fun delete(teacherId: String, id: String): AppResult<Unit> {

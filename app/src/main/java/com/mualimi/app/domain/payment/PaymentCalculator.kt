@@ -1,11 +1,14 @@
 package com.mualimi.app.domain.payment
 
+import com.mualimi.app.domain.model.AnchorKind
+import com.mualimi.app.domain.model.CalcMethod
 import com.mualimi.app.domain.model.Payment
 import com.mualimi.app.domain.model.PaymentStatus
 import com.mualimi.app.domain.model.PaymentType
 import com.mualimi.app.domain.model.Student
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
 /**
@@ -24,8 +27,81 @@ import javax.inject.Inject
  * Students added mid-month: months before the enrolment month do not exist for the student. For a PREPAID student
  * enrolled after day 5, the first month's window is the 5 days starting on the enrolment date (capped at month end)
  * instead of an immediate "overdue".
+ *
+ * Student-specific cycles (طريقة الحساب):
+ *  - MONTHLY with an anchor date: cycles start at [firstCycleStart] and repeat monthly (always computed from the
+ *    first start, so a 31st never drifts). A cycle is identified by the calendar month its start falls in.
+ *    PREPAID: the first 5 days of the cycle; POSTPAID: day 25 of the cycle until its end.
+ *    Anchor = last payment: the next cycle starts one month later (PREPAID) / the next day (POSTPAID).
+ *    Anchor = first lesson: the first cycle starts on that date. Without an anchor, cycles are calendar months (older data).
+ *  - LESSONS: not date based. DUE as soon as the lesson counter reaches the agreed number; PAID after a confirmed
+ *    payment until then; otherwise NOT_DUE.
  */
 class PaymentCalculator @Inject constructor() {
+
+    // ---- student-specific cycles ------------------------------------------------------------------------------
+
+    /** First cycle owed by an anchored monthly student, or null (calendar months / lesson based). */
+    fun firstCycleStart(student: Student): LocalDate? {
+        if (student.calcMethod != CalcMethod.MONTHLY) return null
+        val anchor = student.anchorEpochDay?.let { LocalDate.ofEpochDay(it) } ?: return null
+        return when (student.anchorKind) {
+            AnchorKind.FIRST_LESSON -> anchor
+            AnchorKind.LAST_PAYMENT ->
+                if (student.paymentType == PaymentType.PREPAID) anchor.plusMonths(1) else anchor.plusDays(1)
+            AnchorKind.NONE -> null
+        }
+    }
+
+    /** Start date of the cycle that belongs to [month] (null when the student has no anchor or [month] is before it). */
+    fun cycleStart(student: Student, month: YearMonth): LocalDate? {
+        val first = firstCycleStart(student) ?: return null
+        val k = ChronoUnit.MONTHS.between(YearMonth.from(first), month)
+        return if (k < 0) null else first.plusMonths(k)
+    }
+
+    /** The first month a monthly student has a cycle in (anchor first, else enrolment month). */
+    fun firstMonth(student: Student, enrolledOn: LocalDate?): YearMonth? =
+        firstCycleStart(student)?.let { YearMonth.from(it) } ?: enrolledOn?.let { YearMonth.from(it) }
+
+    fun dueWindow(student: Student, month: YearMonth, enrolledOn: LocalDate? = null): DueWindow {
+        if (student.calcMethod == CalcMethod.LESSONS) return DueWindow(month.atDay(1), month.atEndOfMonth())
+        val start = cycleStart(student, month) ?: return dueWindow(student.paymentType, month, enrolledOn)
+        return when (student.paymentType) {
+            PaymentType.PREPAID -> DueWindow(start, start.plusDays(PREPAID_LAST_DAY - 1L))
+            PaymentType.POSTPAID -> DueWindow(start.plusDays(POSTPAID_FIRST_DAY - 1L), start.plusMonths(1).minusDays(1))
+        }
+    }
+
+    fun lessonsState(student: Student): PaymentState = when {
+        student.lessonCounter >= student.lessonsPerCycle -> PaymentState.DUE
+        student.cyclePaid -> PaymentState.PAID
+        else -> PaymentState.NOT_DUE
+    }
+
+    /** Lessons left before payment becomes due (0 when due). */
+    fun lessonsRemaining(student: Student): Int = (student.lessonsPerCycle - student.lessonCounter).coerceAtLeast(0)
+
+    /**
+     * One overall status for a student (students list, home): the state of the first unsettled cycle. A student whose
+     * previous cycle is settled and whose next window has not opened yet shows PAID.
+     */
+    fun overallStatus(student: Student, payments: List<Payment>, today: LocalDate, enrolledOn: LocalDate?): StudentStatus {
+        if (student.calcMethod == CalcMethod.LESSONS) {
+            return StudentStatus(lessonsState(student), null, lessonsRemaining(student))
+        }
+        val byMonth = payments.associateBy { YearMonth.of(it.year, it.month) }
+        val first = firstMonth(student, enrolledOn) ?: byMonth.keys.minOrNull()
+            ?: return StudentStatus(PaymentState.NOT_DUE, null, null)
+        val limit = YearMonth.from(today).plusMonths(2)
+        var month = first
+        while (month.isBefore(limit) && isSettled(student, byMonth[month])) month = month.plusMonths(1)
+        val window = dueWindow(student, month, enrolledOn)
+        val raw = state(student, month, today, byMonth[month], enrolledOn)
+        val previousSettled = month.isAfter(first) || student.anchorKind == AnchorKind.LAST_PAYMENT
+        val state = if (raw == PaymentState.NOT_DUE && previousSettled && student.monthlyFeeMinor > 0) PaymentState.PAID else raw
+        return StudentStatus(state, window.start, null)
+    }
 
     fun dueWindow(type: PaymentType, month: YearMonth, enrolledOn: LocalDate? = null): DueWindow = when (type) {
         PaymentType.PREPAID -> {
@@ -52,9 +128,10 @@ class PaymentCalculator @Inject constructor() {
         payment: Payment?,
         enrolledOn: LocalDate? = null,
     ): PaymentState {
+        if (student.calcMethod == CalcMethod.LESSONS) return lessonsState(student)
         if (isSettled(student, payment)) return PaymentState.PAID
         if (student.monthlyFeeMinor <= 0) return PaymentState.NOT_DUE // nothing to collect
-        val window = dueWindow(student.paymentType, month, enrolledOn)
+        val window = dueWindow(student, month, enrolledOn)
         return when {
             today.isBefore(window.start) -> PaymentState.NOT_DUE
             today.isAfter(window.end) -> PaymentState.OVERDUE
@@ -69,7 +146,9 @@ class PaymentCalculator @Inject constructor() {
     fun appliesTo(student: Student, month: YearMonth, enrolledOn: LocalDate?, hasPayment: Boolean): Boolean {
         if (hasPayment) return true
         if (!student.active) return false
-        return enrolledOn == null || !month.isBefore(YearMonth.from(enrolledOn))
+        if (student.calcMethod == CalcMethod.LESSONS) return true
+        val first = firstMonth(student, enrolledOn) ?: return true
+        return !month.isBefore(first)
     }
 
     /** All students that have a subscription in [month], with their derived status. Sorted by name. */
@@ -92,7 +171,7 @@ class PaymentCalculator @Inject constructor() {
                 state = state(student, month, today, payment, enrolled),
                 expectedMinor = student.monthlyFeeMinor,
                 paidMinor = payment?.amountMinor ?: 0,
-                dueWindow = dueWindow(student.paymentType, month, enrolled),
+                dueWindow = dueWindow(student, month, enrolled),
             )
         }.sortedBy { it.student.name }
     }
@@ -123,10 +202,10 @@ class PaymentCalculator @Inject constructor() {
         var monthCount = 0
         var total = 0L
         for (student in students) {
-            if (!student.active) continue
+            if (!student.active || student.calcMethod == CalcMethod.LESSONS) continue // lessons: no calendar arrears
             val own = paymentsByStudent[student.id].orEmpty()
             val enrolled = enrolledOn(student)
-            val first = enrolled?.let { YearMonth.from(it) }
+            val first = firstMonth(student, enrolled)
                 ?: own.minOfOrNull { YearMonth.of(it.year, it.month) }
                 ?: continue
             val byMonth = own.associateBy { YearMonth.of(it.year, it.month) }

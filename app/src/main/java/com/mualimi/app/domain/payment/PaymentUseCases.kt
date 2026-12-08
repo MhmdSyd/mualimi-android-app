@@ -2,8 +2,10 @@ package com.mualimi.app.domain.payment
 
 import com.mualimi.app.core.result.AppError
 import com.mualimi.app.core.result.AppResult
+import com.mualimi.app.domain.model.CalcMethod
 import com.mualimi.app.domain.model.Payment
 import com.mualimi.app.domain.model.PaymentStatus
+import com.mualimi.app.domain.model.Student
 import com.mualimi.app.domain.repository.PaymentRepository
 import com.mualimi.app.domain.repository.StudentRepository
 import java.time.YearMonth
@@ -71,6 +73,9 @@ class RecordPaymentUseCase @Inject constructor(
         if (amountMinor <= 0) return AppResult.Failure(AppError.InvalidAmount)
         val student = students.observeAll(teacherId).first().firstOrNull { it.id == studentId }
             ?: return AppResult.Failure(AppError.NotFound)
+        if (student.calcMethod == CalcMethod.LESSONS) {
+            return settleLessonsCycle(payments, dates, student, amountMinor, method, notes)
+        }
         val existing = existingPayment(payments, teacherId, studentId, month)
         val today = dates.today()
         val candidate = Payment(
@@ -104,6 +109,9 @@ class MarkPaymentPaidUseCase @Inject constructor(
     ): AppResult<Unit> {
         val student = students.observeAll(teacherId).first().firstOrNull { it.id == studentId }
             ?: return AppResult.Failure(AppError.NotFound)
+        if (student.calcMethod == CalcMethod.LESSONS) {
+            return settleLessonsCycle(payments, dates, student, student.monthlyFeeMinor, method, null)
+        }
         val existing = existingPayment(payments, teacherId, studentId, month)
         return payments.save(
             Payment(
@@ -126,6 +134,35 @@ class MarkPaymentPaidUseCase @Inject constructor(
 class ClearPaymentUseCase @Inject constructor(private val payments: PaymentRepository) {
     suspend operator fun invoke(teacherId: String, paymentId: String): AppResult<Unit> =
         payments.delete(teacherId, paymentId)
+}
+
+/**
+ * Lesson-based payment: records the payment and subtracts the paid lessons from the counter in one step, so lessons
+ * beyond the cycle carry forward (10 → 2) and an early payment leaves a prepaid balance (5 → -3). The next cycle starts.
+ */
+private suspend fun settleLessonsCycle(
+    payments: PaymentRepository,
+    dates: DateProvider,
+    student: Student,
+    amountMinor: Long,
+    method: PaymentMethod,
+    notes: String?,
+): AppResult<Unit> {
+    val today = dates.today()
+    val payment = Payment(
+        id = UUID.randomUUID().toString(),
+        studentId = student.id,
+        teacherId = student.teacherId,
+        month = today.monthValue,
+        year = today.year,
+        amountMinor = amountMinor,
+        status = PaymentStatus.PAID,
+        paidOnEpochDay = today.toEpochDay(),
+        method = method.key,
+        notes = notes?.trim()?.takeIf { it.isNotEmpty() },
+        lessonsPaid = student.lessonsPerCycle,
+    )
+    return payments.recordLessonsCycle(payment, student.lessonCounter - student.lessonsPerCycle)
 }
 
 private suspend fun existingPayment(

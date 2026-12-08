@@ -65,3 +65,6 @@ data class MonthPaymentsOverview(
 
 /** Unpaid, already-overdue months before the month being viewed (never silently cleared by a new month). */
 data class Arrears(val students: Int = 0, val months: Int = 0, val totalMinor: Long = 0)
+
+/** Overall status of one student: [nextDue] is the start of the first unsettled cycle's window (monthly), [lessonsRemaining] for lesson-based students. */
+data class StudentStatus(val state: PaymentState, val nextDue: LocalDate?, val lessonsRemaining: Int?)

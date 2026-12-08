@@ -192,6 +192,10 @@ class RoomPaymentRepository @Inject constructor(
     }
 
     override suspend fun delete(teacherId: String, id: String) = writer.write(teacherId) {
+        val payment = it.payments().find(id)
+        require(payment != null && payment.teacherId == teacherId) { "Unknown payment" }
+        // Undoing a lesson-based payment gives its lessons back to the counter.
+        payment.lessonsPaid?.let { paid -> it.students().addToCounter(payment.studentId, paid) }
         require(it.payments().delete(teacherId, id) == 1) { "Unknown payment" }
     }
 }
