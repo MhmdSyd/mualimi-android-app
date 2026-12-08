@@ -57,4 +57,41 @@ object ArabicDates {
 
     /** "5 مارس" */
     fun dayMonth(date: LocalDate): String = "${date.dayOfMonth} ${monthName(date.month)}"
+
+    /** "5 مارس 2026" */
+    fun dateWithYear(date: LocalDate): String = "${dayMonth(date)} ${date.year}"
+
+    /** "الأحد" */
+    fun dayName(date: LocalDate): String = date.dayOfWeek.getDisplayName(TextStyle.FULL, ARABIC)
+
+    /** "الأحد 27 ديسمبر" */
+    fun fullDate(date: LocalDate): String = "${dayName(date)} ${dayMonth(date)}"
+
+    /** "4:30 م" */
+    fun time(time: java.time.LocalTime): String = minuteOfDay(time.hour * 60 + time.minute)
+
+    /** "4:30 م" from minutes since midnight. */
+    fun minuteOfDay(minutes: Int): String {
+        val h = (minutes / 60) % 24
+        val h12 = if (h % 12 == 0) 12 else h % 12
+        return "$h12:${(minutes % 60).toString().padStart(2, '0')} ${if (h < 12) "ص" else "م"}"
+    }
+
+    /** "4:00 – 4:30 م" */
+    fun timeRange(startMinute: Int, durationMinutes: Int): String =
+        "${minuteOfDay(startMinute)} – ${minuteOfDay(startMinute + durationMinutes)}"
+
+    /** Weeks start on Saturday (Egypt). */
+    fun weekStart(date: LocalDate): LocalDate =
+        date.minusDays(((date.dayOfWeek.value - java.time.DayOfWeek.SATURDAY.value + 7) % 7).toLong())
+}
+
+/** Keeps only digits; converts Arabic-Indic / Persian digits to Latin first. */
+fun String.digitsOnly(): String = buildString {
+    for (c in this@digitsOnly) when (c) {
+        in '\u0660'..'\u0669' -> append('0' + (c - '\u0660'))
+        in '\u06F0'..'\u06F9' -> append('0' + (c - '\u06F0'))
+        in '0'..'9' -> append(c)
+        else -> Unit
+    }
 }

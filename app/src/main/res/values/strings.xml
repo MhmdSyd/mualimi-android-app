@@ -74,9 +74,9 @@
     <string name="status_paid">تم الدفع</string>
     <string name="status_due">مستحق الدفع</string>
     <string name="status_overdue">متأخر</string>
-    <string name="status_not_due">غير مستحق حالياً</string>
-    <string name="pay_type_prepaid">الدفع مقدماً</string>
-    <string name="pay_type_postpaid">الدفع بنهاية الشهر</string>
+    <string name="status_not_due">غير مستحق الدفع</string>
+    <string name="pay_type_prepaid">مقدم</string>
+    <string name="pay_type_postpaid">مؤخر</string>
     <string name="method_cash">نقداً</string>
     <string name="method_bank_transfer">تحويل بنكي</string>
     <string name="method_wallet">محفظة إلكترونية</string>

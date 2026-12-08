@@ -100,7 +100,7 @@ class PaymentCalculator @Inject constructor() {
         val raw = state(student, month, today, byMonth[month], enrolledOn)
         val previousSettled = month.isAfter(first) || student.anchorKind == AnchorKind.LAST_PAYMENT
         val state = if (raw == PaymentState.NOT_DUE && previousSettled && student.monthlyFeeMinor > 0) PaymentState.PAID else raw
-        return StudentStatus(state, window.start, null)
+        return StudentStatus(state, window.start, null, month)
     }
 
     fun dueWindow(type: PaymentType, month: YearMonth, enrolledOn: LocalDate? = null): DueWindow = when (type) {
