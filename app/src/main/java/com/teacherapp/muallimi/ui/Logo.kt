@@ -1,5 +1,6 @@
 package com.teacherapp.muallimi.ui
 
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable

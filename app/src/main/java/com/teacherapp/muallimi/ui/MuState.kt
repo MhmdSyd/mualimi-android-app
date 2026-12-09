@@ -166,14 +166,7 @@ class MuState(val app: MuallimiApp, val scope: CoroutineScope) {
             app.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, app.packageName).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) { toast("تعذر فتح الإعدادات", "warn") }
     }
-
-    /** opens a link in the system browser / dialer */
-    fun openUrl(url: String) {
-        try {
-            val i = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            app.startActivity(i)
-        } catch (e: Exception) { toast("تعذر فتح الرابط", "warn") }
-    }
+ 
 
     /* ---- toasts: key = replaces the previous message of the same meeting (live countdown) ---- */
     fun toast(text: String, type: String = "", key: String = "") {
