@@ -14,12 +14,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val app = application as MuallimiApp
         app.requestNotifPermission = { done ->
             if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 permDone = done; notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             } else done()
         }
+        val app = application as MuallimiApp
         app.google = com.teacherapp.muallimi.google.GoogleBridge(this)   // registers the consent-screen launcher (must happen before the activity starts)
         setContent { MuTheme { MuApp(app) } }
     }
