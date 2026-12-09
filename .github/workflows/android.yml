@@ -1,27 +1,21 @@
-name: Android CI
+name: Build Android app (Kotlin)
 
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [main, master]
+    tags: ['v*']
   workflow_dispatch:
 
-concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
-  contents: read
+  contents: write   # only to attach the APK to a GitHub Release when you push a tag like v2.0.0
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # Optional. Without it the app still compiles and tests run, but Google sign-in will not work on the APK.
-      # (No Firebase, no google-services.json, no keystore secret: the debug key is committed at app/debug.keystore,
-      # so the APK's SHA-1 / SHA-256 are the same on every build. See docs/GOOGLE_SETUP.md.)
-      GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 2.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -31,36 +25,49 @@ jobs:
           java-version: 17
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
 
-      - name: Check sign-in configuration
+      - name: Accept Android SDK licenses (SDK is preinstalled on ubuntu-latest)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Optional - use your own signing key (repository secrets)
+        env:
+          KS_B64: ${{ secrets.MU_KEYSTORE_B64 }}
         run: |
-          python3 - <<'EOF'
-          import os
-          web = os.environ.get("GOOGLE_WEB_CLIENT_ID", "")
-          print("Web client ID set:", bool(web))
-          print("Web client ID format OK:", web.endswith(".apps.googleusercontent.com") and web == web.strip().strip('"'))
-          EOF
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/custom.keystore"
+            echo "MU_KEYSTORE=$RUNNER_TEMP/custom.keystore" >> "$GITHUB_ENV"
+            echo "MU_STORE_PASS=${{ secrets.MU_STORE_PASS }}" >> "$GITHUB_ENV"
+            echo "MU_KEY_ALIAS=${{ secrets.MU_KEY_ALIAS }}" >> "$GITHUB_ENV"
+            echo "MU_KEY_PASS=${{ secrets.MU_KEY_PASS }}" >> "$GITHUB_ENV"
+          fi
 
-      - name: Unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+      - name: Unit tests (payment rules, lectures, backup - compared with the old JavaScript logic)
+        run: gradle --no-daemon :app:testDebugUnitTest
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Build the APK
+        run: gradle --no-daemon :app:assembleRelease
 
-      - name: Print APK signing certificate
+      - name: Show signing SHA-1 (needed once in Google Cloud Console)
         run: |
-          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -n 1)
-          find . -name "*.apk" -path "*outputs*" -exec $APKSIGNER verify --print-certs {} \;
+          KS="${MU_KEYSTORE:-keystore/muallimi.keystore}"
+          PASS="${MU_STORE_PASS:-muallimi-teacher}"
+          ALIAS="${MU_KEY_ALIAS:-muallimi}"
+          SHA=$(keytool -list -v -keystore "$KS" -alias "$ALIAS" -storepass "$PASS" 2>/dev/null | grep -E "SHA1:" | head -1 | sed 's/^ *//')
+          echo "$SHA"
+          { echo "### Signing certificate"; echo "Package name: \`com.teacherapp.muallimi\`"; echo; echo "\`$SHA\`"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk muallimi.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: mualimi-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          name: muallimi-android
+          path: muallimi.apk
 
-      - uses: actions/upload-artifact@v4
-        if: failure()
+      - name: Attach to the release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
         with:
-          name: test-reports
-          path: app/build/reports/**
-
+          files: muallimi.apk

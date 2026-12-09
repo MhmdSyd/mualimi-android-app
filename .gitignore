@@ -1,19 +1,6 @@
-# Build / IDE
-*.iml
 .gradle/
 build/
-.idea/
-.kotlin/
-captures/
-.externalNativeBuild/
-.cxx/
-*.apk
-*.aab
-# Secrets & machine-specific config — NEVER commit
 local.properties
-*.jks
-*.keystore
-!app/debug.keystore
-keystore.properties
-.env
-.DS_Store
+.idea/
+*.iml
+captures/
