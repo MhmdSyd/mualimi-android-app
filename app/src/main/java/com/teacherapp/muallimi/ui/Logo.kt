@@ -1,5 +1,6 @@
 package com.teacherapp.muallimi.ui
 
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -51,7 +52,7 @@ private fun DrawScope.drawLogo(header: Path, swing: Float, pulse: Float) {
     val full = Size(1024f, 1024f); val r = CornerRadius(228f, 228f)
     drawRoundRect(Brush.linearGradient(listOf(Color(0xFF1CB5A3), Color(0xFF0A5F58)), Offset(0f, 0f), Offset(1024f, 1024f)), size = full, cornerRadius = r)
     val clip = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, 1024f, 1024f, r)) }
-    androidx.compose.ui.graphics.drawscope.clipPath(clip) {
+        clipPath(clip) {
         drawCircle(Brush.radialGradient(listOf(Color(0x6B7FF2DF), Color(0x007FF2DF)), Offset(800f, 170f), 470f), 470f, Offset(800f, 170f))
     }
     val (o, s) = rr(272f, 520f, 480f, 270f); val c58 = CornerRadius(58f, 58f)
